@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management Module - SN Group Foundation CRM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .status-draft { @apply bg-yellow-100 text-yellow-800; }
+        .status-active { @apply bg-green-100 text-green-800; }
+        .status-closed { @apply bg-gray-100 text-gray-800; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-indigo-600 p-3 rounded-lg">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Event Management</h1>
+                        <p class="text-gray-600">SN Group Foundation CRM</p>
+                    </div>
+                </div>
+                <button onclick="openModal('addEventModal')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold flex items-center space-x-2 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    <span>Add New Event</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Dashboard Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Events</p>
+                        <p class="text-3xl font-bold text-gray-900" id="totalEvents">12</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <span class="text-2xl">📅</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Funds Raised</p>
+                        <p class="text-3xl font-bold text-gray-900">₹2,45,000</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <span class="text-2xl">💰</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Expenses</p>
+                        <p class="text-3xl font-bold text-gray-900">₹1,85,000</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <span class="text-2xl">💸</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Net Balance</p>
+                        <p class="text-3xl font-bold text-green-600">₹60,000</p>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 px-6">
+                    <button onclick="switchTab('events')" class="tab-btn py-4 px-2 border-b-2 border-indigo-500 text-indigo-600 font-semibold">
+                        Events List
+                    </button>
+                    <button onclick="switchTab('analytics')" class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                        Analytics
+                    </button>
+                    <button onclick="switchTab('reports')" class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                        Reports
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Events List Tab -->
+            <div id="events" class="tab-content active p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">All Events</h2>
+                    <div class="flex space-x-4">
+                        <select id="statusFilter" onchange="filterEvents()" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">All Status</option>
+                            <option value="draft">Draft</option>
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                        <input type="text" id="searchInput" oninput="filterEvents()" placeholder="Search events..." class="border border-gray-300 rounded-lg px-4 py-2 w-64">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Donations</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expenses</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="eventsTableBody">
+                            <!-- Events will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Event Analytics</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4">Monthly Event Performance</h3>
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4">Expense Categories</h3>
+                        <canvas id="expenseChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Generate Reports</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4">Event Summary Report</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                                <div class="flex space-x-2">
+                                    <input type="date" class="border border-gray-300 rounded-lg px-3 py-2 flex-1">
+                                    <input type="date" class="border border-gray-300 rounded-lg px-3 py-2 flex-1">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Event Status</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                    <option>All Events</option>
+                                    <option>Active Only</option>
+                                    <option>Closed Only</option>
+                                </select>
+                            </div>
+                            <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-semibold">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4">Financial Summary</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Organizer</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                    <option>All Organizers</option>
+                                    <option>John Doe</option>
+                                    <option>Jane Smith</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Program</label>
+                                <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                    <option>All Programs</option>
+                                    <option>Education</option>
+                                    <option>Environment</option>
+                                    <option>Healthcare</option>
+                                </select>
+                            </div>
+                            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg font-semibold">
+                                Export to PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Event Modal -->
+    <div id="addEventModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900">Add New Event</h2>
+                <button onclick="closeModal('addEventModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="addEventForm" class="p-6">
+                <!-- Basic Event Details -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">📋 Basic Event Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Event Title *</label>
+                            <input type="text" name="title" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Event Type *</label>
+                            <select name="type" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select Event Type</option>
+                                <option>Fundraiser</option>
+                                <option>Plantation Drive</option>
+                                <option>Education Camp</option>
+                                <option>Awareness Drive</option>
+                                <option>Health Camp</option>
+                                <option>Community Event</option>
+                                <option>Training Workshop</option>
+                                <option>Blood Donation Camp</option>
+                                <option>Skill Development Program</option>
+                                <option>Women Empowerment Workshop</option>
+                                <option>Environmental Cleanup</option>
+                                <option>Food Distribution</option>
+                                <option>Medical Camp</option>
+                                <option>Cultural Program</option>
+                                <option>Sports Event</option>
+                                <option>Seminar/Conference</option>
+                                <option>Charity Run/Walk</option>
+                                <option>Art & Craft Workshop</option>
+                                <option>Digital Literacy Program</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Start Date *</label>
+                            <input type="date" name="startDate" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">End Date *</label>
+                            <input type="date" name="endDate" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Start Time *</label>
+                            <input type="time" name="startTime" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">End Time *</label>
+                            <input type="time" name="endTime" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Venue/Location *</label>
+                            <input type="text" name="venue" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Expected Participants *</label>
+                            <input type="number" name="participants" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Linked Program/Project *</label>
+                            <select name="program" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select Program</option>
+                                <option>Education Initiative</option>
+                                <option>Environmental Conservation</option>
+                                <option>Healthcare Support</option>
+                                <option>Community Development</option>
+                                <option>Women Empowerment</option>
+                                <option>Skill Development</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Responsible Account *</label>
+                            <select name="account" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select Account</option>
+                                <option>SBI Main Account - 1234567890</option>
+                                <option>HDFC Events Account - 0987654321</option>
+                                <option>Cash Account - Petty Cash</option>
+                                <option>ICICI Donation Account - 5678901234</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description/Objective *</label>
+                        <textarea name="description" rows="3" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Describe the event purpose and objectives..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Team & Roles Assignment -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">👥 Team & Roles Assignment</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Main Member (Event In-charge) *</label>
+                            <input type="text" name="mainMember" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter name and designation">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Finance Manager *</label>
+                            <input type="text" name="financeManager" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter name and designation">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Management Representative *</label>
+                            <input type="text" name="managementRep" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter name and designation">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">CEO/Approver *</label>
+                            <input type="text" name="ceoApprover" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter name and designation">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Planning -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">💰 Budget Planning</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Total Budget (₹) *</label>
+                            <input type="number" name="totalBudget" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Venue Budget (₹)</label>
+                            <input type="number" name="venueBudget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Food Budget (₹)</label>
+                            <input type="number" name="foodBudget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Marketing Budget (₹)</label>
+                            <input type="number" name="marketingBudget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Equipment Budget (₹)</label>
+                            <input type="number" name="equipmentBudget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Miscellaneous Budget (₹)</label>
+                            <input type="number" name="miscBudget" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supporting Documents -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">📎 Supporting Documents</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Event Proposal/Plan</label>
+                            <input type="file" name="proposal" accept=".pdf,.doc,.docx" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Permission Letters</label>
+                            <input type="file" name="permissions" accept=".pdf,.jpg,.png" multiple class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Vendor Quotes</label>
+                            <input type="file" name="quotes" accept=".pdf,.jpg,.png" multiple class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Other Documents</label>
+                            <input type="file" name="others" multiple class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-4 mt-8 pt-6 border-t">
+                    <button type="button" onclick="closeModal('addEventModal')" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-semibold">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="saveEventAsDraft()" class="px-6 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-semibold flex items-center space-x-2">
+                        <span>💾</span>
+                        <span>Save as Draft</span>
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold flex items-center space-x-2">
+                        <span>✅</span>
+                        <span>Create & Activate</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Event Details Modal -->
+    <div id="eventDetailsModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900" id="eventDetailsTitle">Event Details</h2>
+                <button onclick="closeModal('eventDetailsModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- Event details content will be populated here -->
+                <div id="eventDetailsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="addExpenseModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900">Add Expense</h2>
+                <button onclick="closeModal('addExpenseModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="addExpenseForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Expense Category *</label>
+                        <select name="category" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Category</option>
+                            <option>Venue</option>
+                            <option>Food & Catering</option>
+                            <option>Printing & Stationery</option>
+                            <option>Travel & Transportation</option>
+                            <option>Equipment & Setup</option>
+                            <option>Marketing & Promotion</option>
+                            <option>Decoration</option>
+                            <option>Photography/Videography</option>
+                            <option>Miscellaneous</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹) *</label>
+                        <input type="number" name="amount" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                        <input type="date" name="date" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mode of Payment *</label>
+                        <select name="paymentMode" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Mode</option>
+                            <option>Cash</option>
+                            <option>UPI</option>
+                            <option>Bank Transfer</option>
+                            <option>Cheque</option>
+                            <option>Credit Card</option>
+                            <option>Debit Card</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Paid From Account *</label>
+                        <select name="paidFromAccount" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Account</option>
+                            <option>SBI Main Account - 1234567890</option>
+                            <option>HDFC Events Account - 0987654321</option>
+                            <option>Cash Account - Petty Cash</option>
+                            <option>ICICI Donation Account - 5678901234</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Paid By *</label>
+                        <select name="paidBy" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Person</option>
+                            <option>John Doe</option>
+                            <option>Jane Smith</option>
+                            <option>Raj Patel</option>
+                            <option>Priya Sharma</option>
+                            <option>Amit Kumar</option>
+                            <option>Sunita Verma</option>
+                            <option>Ravi Singh</option>
+                            <option>Dr. Anil Gupta</option>
+                            <option>Mrs. Kavita Jain</option>
+                            <option>Mr. Suresh Reddy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Approved By *</label>
+                        <select name="approvedBy" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Approver</option>
+                            <option>Mr. Rajesh Khanna</option>
+                            <option>Mrs. Meera Agarwal</option>
+                            <option>Dr. Vikram Singh</option>
+                            <option>Dr. Anil Gupta</option>
+                            <option>Mrs. Kavita Jain</option>
+                            <option>Mr. Suresh Reddy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Reference Number</label>
+                        <input type="text" name="referenceNumber" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Transaction/Cheque/Receipt No.">
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                    <textarea name="description" rows="3" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Describe the expense purpose and details..."></textarea>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Supporting Documents</label>
+                    <input type="file" name="documents" multiple accept=".pdf,.jpg,.png,.jpeg" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <p class="text-sm text-gray-500 mt-1">Upload invoices, bills, receipts (PDF, JPG, PNG)</p>
+                </div>
+                <div class="flex justify-end space-x-4 mt-8 pt-6 border-t">
+                    <button type="button" onclick="closeModal('addExpenseModal')" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-semibold">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold flex items-center space-x-2">
+                        <span>💸</span>
+                        <span>Add Expense</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Donation Modal -->
+    <div id="addDonationModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-900">Add Donation</h2>
+                <button onclick="closeModal('addDonationModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="addDonationForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Donor Name *</label>
+                        <input type="text" name="donorName" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹) *</label>
+                        <input type="number" name="amount" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                        <input type="date" name="date" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Mode *</label>
+                        <select name="paymentMode" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Mode</option>
+                            <option>Cash</option>
+                            <option>UPI</option>
+                            <option>Bank Transfer</option>
+                            <option>Cheque</option>
+                            <option>Online Payment</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Received In Account *</label>
+                        <select name="receivedInAccount" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="">Select Account</option>
+                            <option>SBI Main Account - 1234567890</option>
+                            <option>HDFC Events Account - 0987654321</option>
+                            <option>Cash Account - Petty Cash</option>
+                            <option>ICICI Donation Account - 5678901234</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Contact Number</label>
+                        <input type="tel" name="contactNumber" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Purpose/Notes</label>
+                    <textarea name="purpose" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Purpose of donation or any special notes..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-4 mt-8 pt-6 border-t">
+                    <button type="button" onclick="closeModal('addDonationModal')" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-semibold">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold flex items-center space-x-2">
+                        <span>💰</span>
+                        <span>Add Donation</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample event data
+        let events = [
+            {
+                id: 1,
+                title: "Annual Fundraising Gala",
+                purpose: "Fundraiser",
+                startDate: "2024-01-15",
+                endDate: "2024-01-15",
+                venue: "Grand Hotel Ballroom",
+                organizer: "John Doe",
+                program: "Education Initiative",
+                participants: 200,
+                budget: 50000,
+                status: "closed",
+                donations: 75000,
+                expenses: 45000,
+                description: "Annual fundraising event to support education programs",
+                expenseList: [
+                    {
+                        id: 1,
+                        category: "Venue",
+                        description: "Hotel ballroom rental for 8 hours",
+                        amount: 25000,
+                        date: "2024-01-15",
+                        paymentMode: "Bank Transfer",
+                        paidFromAccount: "SBI Main Account - 1234567890",
+                        paidBy: "John Doe",
+                        approvedBy: "Mr. Rajesh Khanna",
+                        referenceNumber: "TXN123456",
+                        voucherNumber: "EXP-2025-0001"
+                    },
+                    {
+                        id: 2,
+                        category: "Food & Catering",
+                        description: "Dinner for 200 guests",
+                        amount: 20000,
+                        date: "2024-01-15",
+                        paymentMode: "UPI",
+                        paidFromAccount: "HDFC Events Account - 0987654321",
+                        paidBy: "Jane Smith",
+                        approvedBy: "Dr. Anil Gupta",
+                        referenceNumber: "UPI789012",
+                        voucherNumber: "EXP-2025-0002"
+                    }
+                ],
+                donationList: [
+                    {
+                        id: 1,
+                        donorName: "ABC Corporation",
+                        amount: 50000,
+                        date: "2024-01-15",
+                        paymentMode: "Cheque",
+                        receivedInAccount: "ICICI Donation Account - 5678901234",
+                        contactNumber: "9876543210",
+                        purpose: "Education support",
+                        receiptNumber: "DON-2025-0001"
+                    },
+                    {
+                        id: 2,
+                        donorName: "Mr. Sharma",
+                        amount: 25000,
+                        date: "2024-01-15",
+                        paymentMode: "Cash",
+                        receivedInAccount: "Cash Account - Petty Cash",
+                        contactNumber: "9123456789",
+                        purpose: "General donation",
+                        receiptNumber: "DON-2025-0002"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Tree Plantation Drive",
+                purpose: "Plantation Campaign",
+                startDate: "2024-02-10",
+                endDate: "2024-02-10",
+                venue: "City Park",
+                organizer: "Jane Smith",
+                program: "Environmental Conservation",
+                participants: 150,
+                budget: 15000,
+                status: "active",
+                donations: 20000,
+                expenses: 12000,
+                description: "Community tree plantation initiative",
+                expenseList: [],
+                donationList: []
+            },
+            {
+                id: 3,
+                title: "Health Awareness Camp",
+                purpose: "Awareness Drive",
+                startDate: "2024-03-05",
+                endDate: "2024-03-07",
+                venue: "Community Center",
+                organizer: "Dr. Patel",
+                program: "Healthcare Support",
+                participants: 300,
+                budget: 25000,
+                status: "draft",
+                donations: 0,
+                expenses: 0,
+                description: "Free health checkup and awareness program",
+                expenseList: [],
+                donationList: []
+            }
+        ];
+
+        // Global variable to track current event for expense/donation forms
+        let currentEventId = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderEventsTable();
+            updateDashboard();
+            initializeCharts();
+        });
+
+        // Update dashboard with real calculations
+        function updateDashboard() {
+            const totalEvents = events.length;
+            const totalDonations = events.reduce((sum, event) => sum + event.donations, 0);
+            const totalExpenses = events.reduce((sum, event) => sum + event.expenses, 0);
+            const netBalance = totalDonations - totalExpenses;
+
+            document.getElementById('totalEvents').textContent = totalEvents;
+            document.querySelector('.grid .bg-white:nth-child(2) .text-3xl').textContent = `₹${totalDonations.toLocaleString()}`;
+            document.querySelector('.grid .bg-white:nth-child(3) .text-3xl').textContent = `₹${totalExpenses.toLocaleString()}`;
+            document.querySelector('.grid .bg-white:nth-child(4) .text-3xl').textContent = `₹${netBalance.toLocaleString()}`;
+            document.querySelector('.grid .bg-white:nth-child(4) .text-3xl').className = `text-3xl font-bold ${netBalance >= 0 ? 'text-green-600' : 'text-red-600'}`;
+        }
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab button
+            event.target.classList.remove('border-transparent', 'text-gray-500');
+            event.target.classList.add('border-indigo-500', 'text-indigo-600');
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Render events table
+        function renderEventsTable(filteredEvents = null) {
+            const tbody = document.getElementById('eventsTableBody');
+            tbody.innerHTML = '';
+
+            const eventsToRender = filteredEvents || events;
+
+            eventsToRender.forEach(event => {
+                const balance = event.donations - event.expenses;
+                const statusClass = `status-${event.status}`;
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">${event.title}</div>
+                            <div class="text-sm text-gray-500">${event.organizer}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${formatDate(event.startDate)}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">
+                            ${event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">₹${event.donations.toLocaleString()}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">₹${event.expenses.toLocaleString()}</td>
+                    <td class="px-6 py-4 text-sm ${balance >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        ₹${balance.toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="viewEventDetails(${event.id})" class="text-indigo-600 hover:text-indigo-900">View</button>
+                            <button onclick="editEvent(${event.id})" class="text-blue-600 hover:text-blue-900">Edit</button>
+                            ${event.status === 'active' ? `<button onclick="closeEvent(${event.id})" class="text-green-600 hover:text-green-900">Close</button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Show message if no events found
+            if (eventsToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <span class="text-4xl mb-2">🔍</span>
+                            <p class="text-lg font-medium">No events found</p>
+                            <p class="text-sm">Try adjusting your search or filter criteria</p>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        // Filter events function
+        function filterEvents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filteredEvents = events;
+
+            // Apply status filter
+            if (statusFilter) {
+                filteredEvents = filteredEvents.filter(event => event.status === statusFilter);
+            }
+
+            // Apply search filter
+            if (searchTerm) {
+                filteredEvents = filteredEvents.filter(event => 
+                    event.title.toLowerCase().includes(searchTerm) ||
+                    event.organizer.toLowerCase().includes(searchTerm) ||
+                    event.venue.toLowerCase().includes(searchTerm) ||
+                    event.program.toLowerCase().includes(searchTerm) ||
+                    (event.purpose && event.purpose.toLowerCase().includes(searchTerm)) ||
+                    (event.type && event.type.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            renderEventsTable(filteredEvents);
+        }
+
+        // View event details
+        function viewEventDetails(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+
+            const balance = event.donations - event.expenses;
+            const utilization = event.budget > 0 ? ((event.expenses / event.budget) * 100).toFixed(1) : 0;
+            const voucherNumber = `EVT-2025-${String(eventId).padStart(4, '0')}`;
+
+            document.getElementById('eventDetailsTitle').textContent = event.title;
+            document.getElementById('eventDetailsContent').innerHTML = `
+                <!-- Event Status Banner -->
+                <div class="mb-6 p-4 rounded-lg ${event.status === 'active' ? 'bg-green-50 border border-green-200' : event.status === 'draft' ? 'bg-yellow-50 border border-yellow-200' : 'bg-gray-50 border border-gray-200'}">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">${event.status === 'active' ? '✅' : event.status === 'draft' ? '📝' : '🔒'}</span>
+                            <div>
+                                <h4 class="font-semibold text-lg">Event Status: ${event.status.charAt(0).toUpperCase() + event.status.slice(1)}</h4>
+                                <p class="text-sm text-gray-600">Voucher: ${voucherNumber}</p>
+                            </div>
+                        </div>
+                        ${event.status === 'draft' ? `
+                        <button onclick="activateEvent(${event.id})" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+                            Activate Event
+                        </button>
+                        ` : event.status === 'active' ? `
+                        <button onclick="completeEvent(${event.id})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+                            Mark Complete
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Tab Navigation for Event Details -->
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex space-x-8">
+                        <button onclick="switchEventTab('overview')" class="event-tab-btn py-2 px-1 border-b-2 border-indigo-500 text-indigo-600 font-semibold">
+                            Overview
+                        </button>
+                        <button onclick="switchEventTab('expenses')" class="event-tab-btn py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            Expenses
+                        </button>
+                        <button onclick="switchEventTab('donations')" class="event-tab-btn py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            Donations
+                        </button>
+                        <button onclick="switchEventTab('team')" class="event-tab-btn py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            Team & Roles
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="overview" class="event-tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Event Info -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <span class="mr-2">📋</span> Event Information
+                                </h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div><strong>Event Type:</strong> ${event.purpose || event.type || 'N/A'}</div>
+                                    <div><strong>Main Member:</strong> ${event.organizer}</div>
+                                    <div><strong>Start Date:</strong> ${formatDate(event.startDate)}</div>
+                                    <div><strong>End Date:</strong> ${formatDate(event.endDate)}</div>
+                                    <div><strong>Venue:</strong> ${event.venue}</div>
+                                    <div><strong>Expected Participants:</strong> ${event.participants}</div>
+                                    <div><strong>Total Budget:</strong> ₹${event.budget.toLocaleString()}</div>
+                                    <div><strong>Program:</strong> ${event.program}</div>
+                                </div>
+                                <div class="mt-4">
+                                    <strong>Description:</strong>
+                                    <p class="mt-2 text-gray-700">${event.description}</p>
+                                </div>
+                            </div>
+
+                            <!-- Financial Summary -->
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <span class="mr-2">💰</span> Financial Summary
+                                </h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-green-100 p-4 rounded-lg">
+                                        <div class="text-sm text-green-600">💰 Total Funds In</div>
+                                        <div class="text-2xl font-bold text-green-800">₹${event.donations.toLocaleString()}</div>
+                                    </div>
+                                    <div class="bg-red-100 p-4 rounded-lg">
+                                        <div class="text-sm text-red-600">💸 Total Funds Out</div>
+                                        <div class="text-2xl font-bold text-red-800">₹${event.expenses.toLocaleString()}</div>
+                                    </div>
+                                    <div class="bg-blue-100 p-4 rounded-lg">
+                                        <div class="text-sm text-blue-600">📊 Net Balance</div>
+                                        <div class="text-2xl font-bold ${balance >= 0 ? 'text-blue-800' : 'text-red-800'}">₹${balance.toLocaleString()}</div>
+                                    </div>
+                                    <div class="bg-purple-100 p-4 rounded-lg">
+                                        <div class="text-sm text-purple-600">🧾 Budget Utilization</div>
+                                        <div class="text-2xl font-bold text-purple-800">${utilization}%</div>
+                                        ${utilization > 100 ? '<div class="text-xs text-red-600 mt-1">⚠️ Over Budget</div>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div>
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                                <div class="space-y-3">
+                                    <button onclick="editEvent(${event.id})" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>📝</span><span>Edit Event</span>
+                                    </button>
+                                    ${event.status === 'active' ? `
+                                    <button onclick="openAddDonationModal(${event.id})" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>💰</span><span>Add Donation</span>
+                                    </button>
+                                    <button onclick="openAddExpenseModal(${event.id})" class="w-full bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>💸</span><span>Add Expense</span>
+                                    </button>
+                                    ` : ''}
+                                    <button onclick="downloadEventReport(${event.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>📊</span><span>Download Report</span>
+                                    </button>
+                                    <button onclick="emailEventSummary(${event.id})" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>📧</span><span>Email Summary</span>
+                                    </button>
+                                    ${event.status === 'active' ? `
+                                    <button onclick="finalizeEvent(${event.id})" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                        <span>🔒</span><span>Finalize & Close</span>
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div id="expenses" class="event-tab-content" style="display: none;">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold">Event Expenses</h3>
+                        ${event.status === 'active' ? `
+                        <button onclick="openAddExpenseModal(${event.id})" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold flex items-center space-x-2">
+                            <span>💸</span><span>Add Expense</span>
+                        </button>
+                        ` : ''}
+                    </div>
+                    <div class="bg-white rounded-lg border" id="expensesList">
+                        ${event.expenseList && event.expenseList.length > 0 ? 
+                            event.expenseList.map(expense => `
+                                <div class="p-4 border-b border-gray-200 last:border-b-0">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900">${expense.category}</h4>
+                                            <p class="text-sm text-gray-600">${expense.description}</p>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                Voucher: ${expense.voucherNumber} | Date: ${formatDate(expense.date)} | Paid by: ${expense.paidBy}
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-lg font-bold text-red-600">₹${expense.amount.toLocaleString()}</div>
+                                            <div class="text-xs text-gray-500">${expense.paymentMode}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('') :
+                            `<div class="p-4 text-center text-gray-500">
+                                No expenses recorded yet. ${event.status === 'active' ? 'Click "Add Expense" to start tracking expenses.' : ''}
+                            </div>`
+                        }
+                    </div>
+                </div>
+
+                <!-- Donations Tab -->
+                <div id="donations" class="event-tab-content" style="display: none;">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold">Event Donations</h3>
+                        ${event.status === 'active' ? `
+                        <button onclick="openAddDonationModal(${event.id})" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold flex items-center space-x-2">
+                            <span>💰</span><span>Add Donation</span>
+                        </button>
+                        ` : ''}
+                    </div>
+                    <div class="bg-white rounded-lg border" id="donationsList">
+                        ${event.donationList && event.donationList.length > 0 ? 
+                            event.donationList.map(donation => `
+                                <div class="p-4 border-b border-gray-200 last:border-b-0">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900">${donation.donorName}</h4>
+                                            <p class="text-sm text-gray-600">${donation.purpose || 'General donation'}</p>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                Receipt: ${donation.receiptNumber} | Date: ${formatDate(donation.date)} | Contact: ${donation.contactNumber || 'N/A'}
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-lg font-bold text-green-600">₹${donation.amount.toLocaleString()}</div>
+                                            <div class="text-xs text-gray-500">${donation.paymentMode}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('') :
+                            `<div class="p-4 text-center text-gray-500">
+                                No donations recorded yet. ${event.status === 'active' ? 'Click "Add Donation" to record donations received during this event.' : ''}
+                            </div>`
+                        }
+                    </div>
+                </div>
+
+                <!-- Team & Roles Tab -->
+                <div id="team" class="event-tab-content" style="display: none;">
+                    <h3 class="text-lg font-semibold mb-6">Team & Roles</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 rounded-lg p-6">
+                            <h4 class="font-semibold text-blue-800 mb-3">👤 Main Member (Event In-charge)</h4>
+                            <p class="text-gray-700">${event.organizer}</p>
+                            <p class="text-sm text-gray-500 mt-1">Responsible for overall event coordination</p>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-6">
+                            <h4 class="font-semibold text-green-800 mb-3">💰 Finance Manager</h4>
+                            <p class="text-gray-700">Amit Kumar - Finance Head</p>
+                            <p class="text-sm text-gray-500 mt-1">Handles all financial transactions</p>
+                        </div>
+                        <div class="bg-purple-50 rounded-lg p-6">
+                            <h4 class="font-semibold text-purple-800 mb-3">🏢 Management Representative</h4>
+                            <p class="text-gray-700">Dr. Anil Gupta - Operations Director</p>
+                            <p class="text-sm text-gray-500 mt-1">Provides management oversight</p>
+                        </div>
+                        <div class="bg-orange-50 rounded-lg p-6">
+                            <h4 class="font-semibold text-orange-800 mb-3">✅ CEO/Approver</h4>
+                            <p class="text-gray-700">Mr. Rajesh Khanna - CEO</p>
+                            <p class="text-sm text-gray-500 mt-1">Final approval authority</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            openModal('eventDetailsModal');
+        }
+
+        // Event tab switching
+        function switchEventTab(tabName) {
+            // Hide all event tab contents
+            document.querySelectorAll('.event-tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // Remove active class from all event tab buttons
+            document.querySelectorAll('.event-tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'text-indigo-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).style.display = 'block';
+            
+            // Add active class to clicked tab button
+            event.target.classList.remove('border-transparent', 'text-gray-500');
+            event.target.classList.add('border-indigo-500', 'text-indigo-600');
+        }
+
+        // Activate event function
+        function activateEvent(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                event.status = 'active';
+                renderEventsTable();
+                closeModal('eventDetailsModal');
+                showNotification('Event activated successfully! You can now add donations and expenses.', 'success');
+            }
+        }
+
+        // Complete event function
+        function completeEvent(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                event.status = 'completed';
+                renderEventsTable();
+                showNotification('Event marked as completed. Ready for finalization.', 'success');
+            }
+        }
+
+        // Finalize event function
+        function finalizeEvent(eventId) {
+            if (confirm('Are you sure you want to finalize this event? No further changes can be made after finalization.')) {
+                const event = events.find(e => e.id === eventId);
+                if (event) {
+                    event.status = 'closed';
+                    renderEventsTable();
+                    closeModal('eventDetailsModal');
+                    showNotification('Event finalized and closed successfully! Final report generated.', 'success');
+                }
+            }
+        }
+
+        // Download event report function
+        function downloadEventReport(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+
+            const balance = event.donations - event.expenses;
+            const utilization = event.budget > 0 ? ((event.expenses / event.budget) * 100).toFixed(1) : 0;
+            const voucherNumber = `EVT-2025-${String(eventId).padStart(4, '0')}`;
+
+            // Create comprehensive report content
+            const reportContent = `
+EVENT MANAGEMENT REPORT
+SN Group Foundation CRM
+Generated on: ${new Date().toLocaleDateString('en-IN')}
+
+===========================================
+EVENT SUMMARY
+===========================================
+Event Title: ${event.title}
+Event Type: ${event.purpose || event.type || 'N/A'}
+Event In-charge: ${event.organizer}
+Date: ${formatDate(event.startDate)} to ${formatDate(event.endDate)}
+Venue: ${event.venue}
+Program: ${event.program}
+Expected Participants: ${event.participants}
+Status: ${event.status.toUpperCase()}
+Voucher Number: ${voucherNumber}
+
+Description: ${event.description}
+
+===========================================
+FINANCIAL SUMMARY
+===========================================
+Total Budget Allocated: ₹${event.budget.toLocaleString()}
+Total Donations Received: ₹${event.donations.toLocaleString()}
+Total Expenses Incurred: ₹${event.expenses.toLocaleString()}
+Net Balance: ₹${balance.toLocaleString()}
+Budget Utilization: ${utilization}%
+${utilization > 100 ? '⚠️ BUDGET OVERRUN ALERT' : ''}
+
+===========================================
+EXPENSE BREAKDOWN
+===========================================
+${event.expenseList && event.expenseList.length > 0 ? 
+    event.expenseList.map(expense => `
+Voucher: ${expense.voucherNumber}
+Category: ${expense.category}
+Amount: ₹${expense.amount.toLocaleString()}
+Date: ${formatDate(expense.date)}
+Description: ${expense.description}
+Payment Mode: ${expense.paymentMode}
+Paid From: ${expense.paidFromAccount}
+Paid By: ${expense.paidBy}
+Approved By: ${expense.approvedBy}
+Reference: ${expense.referenceNumber || 'N/A'}
+-------------------------------------------`).join('') :
+    'No expenses recorded for this event.'
+}
+
+===========================================
+DONATION DETAILS
+===========================================
+${event.donationList && event.donationList.length > 0 ? 
+    event.donationList.map(donation => `
+Receipt: ${donation.receiptNumber}
+Donor: ${donation.donorName}
+Amount: ₹${donation.amount.toLocaleString()}
+Date: ${formatDate(donation.date)}
+Payment Mode: ${donation.paymentMode}
+Received In: ${donation.receivedInAccount}
+Contact: ${donation.contactNumber || 'N/A'}
+Purpose: ${donation.purpose || 'General donation'}
+-------------------------------------------`).join('') :
+    'No donations recorded for this event.'
+}
+
+===========================================
+TEAM & ROLES
+===========================================
+Event In-charge: ${event.organizer}
+Finance Manager: ${event.financeManager || 'Not assigned'}
+Management Rep: ${event.managementRep || 'Not assigned'}
+CEO/Approver: ${event.ceoApprover || 'Not assigned'}
+
+===========================================
+AUDIT TRAIL
+===========================================
+Event Created: ${formatDate(event.startDate)}
+Last Updated: ${new Date().toLocaleDateString('en-IN')}
+Total Transactions: ${(event.expenseList?.length || 0) + (event.donationList?.length || 0)}
+Report Generated By: System Administrator
+
+===========================================
+CERTIFICATION
+===========================================
+This report contains complete and accurate financial 
+information for the above-mentioned event. All expenses 
+have been properly approved and documented with supporting 
+vouchers and receipts.
+
+For any queries, contact: admin@sngroupfoundation.org
+            `;
+
+            // Create and download the report
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Event_Report_${event.title.replace(/[^a-zA-Z0-9]/g, '_')}_${voucherNumber}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showNotification('Final Event Report downloaded successfully!', 'success');
+        }
+
+        // Email event summary function
+        function emailEventSummary(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                showNotification('Event summary emailed to stakeholders successfully!', 'success');
+            }
+        }
+
+        // Form submission handlers
+        document.getElementById('addEventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const newEvent = {
+                id: events.length + 1,
+                title: formData.get('title'),
+                type: formData.get('type'),
+                purpose: formData.get('type'), // For backward compatibility
+                startDate: formData.get('startDate'),
+                endDate: formData.get('endDate'),
+                startTime: formData.get('startTime'),
+                endTime: formData.get('endTime'),
+                venue: formData.get('venue'),
+                participants: parseInt(formData.get('participants')) || 0,
+                program: formData.get('program'),
+                account: formData.get('account'),
+                description: formData.get('description'),
+                mainMember: formData.get('mainMember'),
+                financeManager: formData.get('financeManager'),
+                managementRep: formData.get('managementRep'),
+                ceoApprover: formData.get('ceoApprover'),
+                budget: parseInt(formData.get('totalBudget')) || 0,
+                venueBudget: parseInt(formData.get('venueBudget')) || 0,
+                foodBudget: parseInt(formData.get('foodBudget')) || 0,
+                marketingBudget: parseInt(formData.get('marketingBudget')) || 0,
+                equipmentBudget: parseInt(formData.get('equipmentBudget')) || 0,
+                miscBudget: parseInt(formData.get('miscBudget')) || 0,
+                organizer: formData.get('mainMember'), // For backward compatibility
+                status: 'active',
+                donations: 0,
+                expenses: 0
+            };
+
+            events.push(newEvent);
+            renderEventsTable();
+            closeModal('addEventModal');
+            this.reset();
+            
+            // Show success message
+            showNotification('Event created and activated successfully!', 'success');
+        });
+
+        // Open expense modal for specific event
+        function openAddExpenseModal(eventId) {
+            currentEventId = eventId;
+            openModal('addExpenseModal');
+        }
+
+        // Open donation modal for specific event
+        function openAddDonationModal(eventId) {
+            currentEventId = eventId;
+            openModal('addDonationModal');
+        }
+
+        // Add expense form handler
+        document.getElementById('addExpenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentEventId) {
+                showNotification('Error: No event selected', 'error');
+                return;
+            }
+
+            const formData = new FormData(this);
+            const voucherNumber = `EXP-2025-${String(Math.floor(Math.random() * 9999)).padStart(4, '0')}`;
+            const amount = parseInt(formData.get('amount')) || 0;
+            
+            const expense = {
+                id: Date.now(),
+                category: formData.get('category'),
+                description: formData.get('description'),
+                amount: amount,
+                date: formData.get('date'),
+                paymentMode: formData.get('paymentMode'),
+                paidFromAccount: formData.get('paidFromAccount'),
+                paidBy: formData.get('paidBy'),
+                approvedBy: formData.get('approvedBy'),
+                referenceNumber: formData.get('referenceNumber') || 'N/A',
+                voucherNumber: voucherNumber
+            };
+
+            // Find the event and add expense
+            const event = events.find(e => e.id === currentEventId);
+            if (event) {
+                if (!event.expenseList) event.expenseList = [];
+                event.expenseList.push(expense);
+                event.expenses += amount;
+                
+                // Check budget overrun
+                if (event.expenses > event.budget) {
+                    showNotification(`⚠️ Budget overrun! Expenses (₹${event.expenses.toLocaleString()}) exceed budget (₹${event.budget.toLocaleString()})`, 'warning');
+                } else {
+                    showNotification(`Expense added successfully! Voucher: ${voucherNumber}`, 'success');
+                }
+                
+                renderEventsTable();
+                updateDashboard();
+                
+                // If event details modal is open, refresh the expenses tab
+                if (document.getElementById('eventDetailsModal').classList.contains('active')) {
+                    refreshExpensesTab(currentEventId);
+                }
+            }
+            
+            closeModal('addExpenseModal');
+            this.reset();
+            currentEventId = null;
+        });
+
+        // Function to refresh expenses tab
+        function refreshExpensesTab(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+            
+            const expensesList = document.getElementById('expensesList');
+            if (expensesList) {
+                expensesList.innerHTML = event.expenseList && event.expenseList.length > 0 ? 
+                    event.expenseList.map(expense => `
+                        <div class="p-4 border-b border-gray-200 last:border-b-0">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">${expense.category}</h4>
+                                    <p class="text-sm text-gray-600">${expense.description}</p>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        Voucher: ${expense.voucherNumber} | Date: ${formatDate(expense.date)} | Paid by: ${expense.paidBy}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-red-600">₹${expense.amount.toLocaleString()}</div>
+                                    <div class="text-xs text-gray-500">${expense.paymentMode}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') :
+                    `<div class="p-4 text-center text-gray-500">
+                        No expenses recorded yet. ${event.status === 'active' ? 'Click "Add Expense" to start tracking expenses.' : ''}
+                    </div>`;
+            }
+        }
+
+        // Function to refresh donations tab
+        function refreshDonationsTab(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+            
+            const donationsList = document.getElementById('donationsList');
+            if (donationsList) {
+                donationsList.innerHTML = event.donationList && event.donationList.length > 0 ? 
+                    event.donationList.map(donation => `
+                        <div class="p-4 border-b border-gray-200 last:border-b-0">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">${donation.donorName}</h4>
+                                    <p class="text-sm text-gray-600">${donation.purpose || 'General donation'}</p>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        Receipt: ${donation.receiptNumber} | Date: ${formatDate(donation.date)} | Contact: ${donation.contactNumber || 'N/A'}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-green-600">₹${donation.amount.toLocaleString()}</div>
+                                    <div class="text-xs text-gray-500">${donation.paymentMode}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') :
+                    `<div class="p-4 text-center text-gray-500">
+                        No donations recorded yet. ${event.status === 'active' ? 'Click "Add Donation" to record donations received during this event.' : ''}
+                    </div>`;
+            }
+        }
+
+        // Add donation form handler
+        document.getElementById('addDonationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentEventId) {
+                showNotification('Error: No event selected', 'error');
+                return;
+            }
+
+            const formData = new FormData(this);
+            const receiptNumber = `DON-2025-${String(Math.floor(Math.random() * 9999)).padStart(4, '0')}`;
+            const amount = parseInt(formData.get('amount')) || 0;
+            
+            const donation = {
+                id: Date.now(),
+                donorName: formData.get('donorName'),
+                amount: amount,
+                date: formData.get('date'),
+                paymentMode: formData.get('paymentMode'),
+                receivedInAccount: formData.get('receivedInAccount'),
+                contactNumber: formData.get('contactNumber'),
+                purpose: formData.get('purpose'),
+                receiptNumber: receiptNumber
+            };
+
+            // Find the event and add donation
+            const event = events.find(e => e.id === currentEventId);
+            if (event) {
+                if (!event.donationList) event.donationList = [];
+                event.donationList.push(donation);
+                event.donations += amount;
+                
+                renderEventsTable();
+                updateDashboard();
+                
+                // If event details modal is open, refresh the donations tab
+                if (document.getElementById('eventDetailsModal').classList.contains('active')) {
+                    refreshDonationsTab(currentEventId);
+                }
+            }
+            
+            closeModal('addDonationModal');
+            this.reset();
+            currentEventId = null;
+            
+            showNotification(`Donation recorded successfully! Receipt: ${receiptNumber}`, 'success');
+        });
+
+        // Save as draft function
+        function saveEventAsDraft() {
+            const form = document.getElementById('addEventForm');
+            const newEvent = {
+                id: events.length + 1,
+                title: form.querySelector('input[type="text"]').value,
+                purpose: form.querySelector('select').value,
+                startDate: form.querySelectorAll('input[type="date"]')[0].value,
+                endDate: form.querySelectorAll('input[type="date"]')[1].value,
+                venue: form.querySelectorAll('input[type="text"]')[1].value,
+                organizer: form.querySelectorAll('input[type="text"]')[2].value,
+                program: form.querySelectorAll('select')[1].value,
+                participants: parseInt(form.querySelector('input[type="number"]').value) || 0,
+                budget: parseInt(form.querySelectorAll('input[type="number"]')[1].value) || 0,
+                status: 'draft',
+                donations: 0,
+                expenses: 0,
+                description: form.querySelector('textarea').value
+            };
+
+            events.push(newEvent);
+            renderEventsTable();
+            closeModal('addEventModal');
+            form.reset();
+            
+            showNotification('Event saved as draft successfully!', 'info');
+        }
+
+        // Close event function
+        function closeEvent(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                event.status = 'closed';
+                renderEventsTable();
+                showNotification('Event closed successfully! Final report generated.', 'success');
+            }
+        }
+
+        // Edit event function
+        function editEvent(eventId) {
+            showNotification('Edit functionality would open the event form with pre-filled data.', 'info');
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Donations (₹)',
+                        data: [75000, 20000, 0, 45000, 60000, 35000],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Expenses (₹)',
+                        data: [45000, 12000, 0, 30000, 40000, 25000],
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Expense Chart
+            const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+            new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Venue', 'Food & Catering', 'Marketing', 'Equipment', 'Transportation', 'Others'],
+                    datasets: [{
+                        data: [30, 25, 15, 12, 10, 8],
+                        backgroundColor: [
+                            '#3B82F6',
+                            '#10B981',
+                            '#F59E0B',
+                            '#EF4444',
+                            '#8B5CF6',
+                            '#6B7280'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'988eb2abe047c1d2',t:'MTc1OTUxODE5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
